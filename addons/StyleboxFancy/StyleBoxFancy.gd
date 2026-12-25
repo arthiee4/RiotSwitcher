@@ -1,5 +1,5 @@
 @tool
-@icon("uid://ds1a2dtd5mvjg")
+@icon("res://addons/StyleboxFancy/StyleBoxFancy.svg")
 extends StyleBox
 class_name StyleBoxFancy
 

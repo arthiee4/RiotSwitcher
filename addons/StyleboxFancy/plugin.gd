@@ -23,15 +23,20 @@ func _enter_tree() -> void:
 		"StyleBoxFancy",
 		"StyleBox",
 		preload("uid://bkl6g25jwb47h"),
-		preload("uid://ds1a2dtd5mvjg")
+		_load_icon("res://addons/StyleboxFancy/StyleBoxFancy.svg")
 	)
 
 	add_custom_type(
 		"StyleBorder",
 		"Resource",
 		preload("uid://cjmmhbp1b5312"),
-		preload("uid://bvvu8c56q60gy")
+		_load_icon("res://addons/StyleboxFancy/StyleBorder.svg")
 	)
+
+# On the first open of a fresh clone the icons are not imported yet, and a preload would disable the whole plugin.
+func _load_icon(path: String) -> Texture2D:
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
+
 
 func _exit_tree() -> void:
 	remove_inspector_plugin(inspector_plugin)

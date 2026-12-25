@@ -1,5 +1,5 @@
 @tool
-@icon("uid://bvvu8c56q60gy")
+@icon("res://addons/StyleboxFancy/StyleBorder.svg")
 extends Resource
 class_name StyleBorder
 
