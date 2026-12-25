@@ -2,14 +2,21 @@ extends Control
 
 # First-run setup screen: asks for the Riot Client installation folder and saves it through the ConfigManager.
 
-@onready var _icon: TextureRect = $Control/TextureRect
-@onready var _file_dialog: FileDialog = $Control/FileDialog
-@onready var _browse_button: Button = $Control/Button
-@onready var _error: Control = $Control/error
+const COLOR_BRAND_RED := Color(0.757, 0.0, 0.116, 1.0)
+const COLOR_LCU_BG := Color(0.0039, 0.0392, 0.0745, 1.0)
+
+@onready var _bg: ColorRect = $bg
+@onready var _hextech_bg: TextureRect = $hextech_bg
+@onready var _glow: TextureRect = $glow
+@onready var _content: Control = $content
+@onready var _switcher_label: Label = $content/title/switcher
+@onready var _browse_button: Button = $content/create_button # Named so Main styles it as a primary button.
+@onready var _error: Label = $content/error
+@onready var _file_dialog: FileDialog = $FileDialog
 
 var _config_manager: Node
-var _initial_icon_rotation: float
-var _icon_tween: Tween
+var _entrance_tween: Tween
+var _glow_tween: Tween
 
 
 # Injected by Main before this screen is shown.
@@ -18,42 +25,53 @@ func set_config_manager(config_manager: Node) -> void:
 
 
 func _ready() -> void:
-	_initial_icon_rotation = _icon.rotation_degrees
 	_file_dialog.file_mode = FileDialog.FILE_MODE_OPEN_DIR
-	_file_dialog.title = "Select Riot Client Installation Directory"
+	_file_dialog.title = "Select your Riot Client folder"
 	_error.visible = false
 	_browse_button.pressed.connect(_on_browse_button_pressed)
 	_file_dialog.dir_selected.connect(_on_dir_selected)
 	if visible:
-		_animate_icon()
+		_play_animations()
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_VISIBILITY_CHANGED:
-		if is_inside_tree():
-			if visible:
-				_animate_icon()
-			else:
-				_stop_icon_animation()
+	if what == NOTIFICATION_VISIBILITY_CHANGED and is_node_ready():
+		if is_visible_in_tree():
+			_play_animations()
+		else:
+			_stop_animations()
 
 
-func _stop_icon_animation() -> void:
-	if _icon_tween and _icon_tween.is_valid():
-		_icon_tween.kill()
-	if is_instance_valid(_icon):
-		_icon.rotation_degrees = _initial_icon_rotation
+# Called by Main whenever the theme changes. Uses self_modulate, which Main's recoloring never touches.
+func apply_accent_color(accent: Color) -> void:
+	var ui_style := String(ConfigManager.get_value("UIStyle", "clean")).to_lower()
+	var is_league := ui_style == "league_client"
+	var brand := COLOR_BRAND_RED if ui_style == "clean" or is_league else accent
+	_switcher_label.self_modulate = brand
+	_glow.self_modulate = accent if is_league else brand
+	_bg.color = COLOR_LCU_BG if is_league else Color.BLACK
+	_hextech_bg.visible = ui_style != "clean"
 
 
-func _animate_icon() -> void:
-	if _icon_tween and _icon_tween.is_valid():
-		_icon_tween.kill()
+func _stop_animations() -> void:
+	for tween: Tween in [_entrance_tween, _glow_tween]:
+		if tween and tween.is_valid():
+			tween.kill()
+	_content.modulate.a = 1.0
+	_glow.modulate.a = 1.0
 
-	const SWAY_ANGLE := 5.0
-	const SWAY_DURATION := 1.8
-	_icon_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_icon_tween.tween_property(_icon, "rotation_degrees", _initial_icon_rotation + SWAY_ANGLE, SWAY_DURATION / 4.0)
-	_icon_tween.tween_property(_icon, "rotation_degrees", _initial_icon_rotation - SWAY_ANGLE, SWAY_DURATION / 2.0)
-	_icon_tween.tween_property(_icon, "rotation_degrees", _initial_icon_rotation, SWAY_DURATION / 4.0)
+
+# Fades the content in and keeps a slow pulse on the glow behind the logo.
+func _play_animations() -> void:
+	_stop_animations()
+	_content.modulate.a = 0.0
+	_entrance_tween = create_tween()
+	_entrance_tween.tween_property(_content, "modulate:a", 1.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+
+	const PULSE_DURATION := 2.6
+	_glow_tween = create_tween().set_loops().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_glow_tween.tween_property(_glow, "modulate:a", 0.65, PULSE_DURATION)
+	_glow_tween.tween_property(_glow, "modulate:a", 1.0, PULSE_DURATION)
 
 
 func _on_browse_button_pressed() -> void:
@@ -63,7 +81,6 @@ func _on_browse_button_pressed() -> void:
 func _on_dir_selected(dir_path: String) -> void:
 	var exe_path := dir_path.path_join("RiotClientServices.exe")
 	if not FileAccess.file_exists(exe_path):
-		_error.text = "RiotClientServices.exe not found in this directory! Please select the correct folder."
 		_error.visible = true
 		SfxManager.error()
 		return
@@ -74,6 +91,3 @@ func _on_dir_selected(dir_path: String) -> void:
 		return
 	if not _config_manager.set_value_and_save("RiotClientLocation", dir_path):
 		printerr("Boot: Failed to save the Riot Client location.")
-		return
-
-	_stop_icon_animation()

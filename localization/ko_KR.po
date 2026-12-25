@@ -25,7 +25,7 @@ msgid "Select your Riot Client folder"
 msgstr "Riot Client 폴더를 선택하세요"
 
 #: scenes/boot.tscn
-msgid "usually on C/Riot Games/Riot Client"
+msgid "Usually in C:/Riot Games/Riot Client"
 msgstr "보통 C:/Riot Games/Riot Client 에 있습니다"
 
 #: scenes/boot.tscn
@@ -529,3 +529,11 @@ msgstr "중간 카드"
 #: src/ui/card_size_setting.gd
 msgid "Large cards"
 msgstr "큰 카드"
+
+#: scenes/boot.tscn
+msgid "Choose folder"
+msgstr "폴더 선택"
+
+#: scenes/boot.tscn
+msgid "RiotClientServices.exe was not found in this folder. Please choose the Riot Client folder."
+msgstr "이 폴더에서 RiotClientServices.exe를 찾을 수 없습니다. Riot Client 폴더를 선택하세요."

@@ -25,8 +25,8 @@ msgid "Select your Riot Client folder"
 msgstr "Selecciona carpeta Riot Client"
 
 #: scenes/boot.tscn
-msgid "usually on C/Riot Games/Riot Client"
-msgstr "en C:/Riot Games/Riot Client"
+msgid "Usually in C:/Riot Games/Riot Client"
+msgstr "Normalmente en C:/Riot Games/Riot Client"
 
 #: scenes/boot.tscn
 msgid "Open a Directory"
@@ -529,3 +529,11 @@ msgstr "Tarjetas medianas"
 #: src/ui/card_size_setting.gd
 msgid "Large cards"
 msgstr "Tarjetas grandes"
+
+#: scenes/boot.tscn
+msgid "Choose folder"
+msgstr "Elegir carpeta"
+
+#: scenes/boot.tscn
+msgid "RiotClientServices.exe was not found in this folder. Please choose the Riot Client folder."
+msgstr "No se encontró RiotClientServices.exe en esta carpeta. Elige la carpeta de Riot Client."

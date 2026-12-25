@@ -25,8 +25,8 @@ msgid "Select your Riot Client folder"
 msgstr "Chọn thư mục Riot Client của bạn"
 
 #: scenes/boot.tscn
-msgid "usually on C/Riot Games/Riot Client"
-msgstr "Thường Nằm ở C:/Riot Games/Riot Client"
+msgid "Usually in C:/Riot Games/Riot Client"
+msgstr "Thường nằm ở C:/Riot Games/Riot Client"
 
 #: scenes/boot.tscn
 msgid "Open a Directory"
@@ -529,3 +529,11 @@ msgstr "Thẻ vừa"
 #: src/ui/card_size_setting.gd
 msgid "Large cards"
 msgstr "Thẻ lớn"
+
+#: scenes/boot.tscn
+msgid "Choose folder"
+msgstr "Chọn thư mục"
+
+#: scenes/boot.tscn
+msgid "RiotClientServices.exe was not found in this folder. Please choose the Riot Client folder."
+msgstr "Không tìm thấy RiotClientServices.exe trong thư mục này. Hãy chọn thư mục Riot Client."
