@@ -45,6 +45,11 @@ const COLOR_ACTIVE_RED := Color(1.0, 0.04, 0.14, 1.0)
 const COLOR_ICON_IDLE := Color(0.8039, 0.7451, 0.5686, 1.0)
 const COLOR_ICON_HOVER := Color(0.9412, 0.902, 0.8235, 1.0)
 const DRAG_THRESHOLD := 6.0
+# Layout authored in profile_button.tscn, used as the reference by set_card_size().
+const BASE_CARD_SIZE := Vector2(181.0, 50.0)
+const BASE_NAME_RECT := Rect2(11.0, 12.0, 121.0, 32.0)
+const BASE_NAME_FONT_SIZE := 19
+const BASE_GLOW_RECT := Rect2(-145.8, -88.6, 290.385, 175.0)
 const HOVER_FADE_IN_TIME := 0.08
 const HOVER_FADE_OUT_TIME := 0.08
 const HOVER_SCALE_FACTOR := 1.04
@@ -545,6 +550,30 @@ func _ready() -> void:
 		_apply_preview_mode(true)
 	else:
 		set_process_input(true)
+
+
+# Resizes the card, scaling everything authored for BASE_CARD_SIZE. The tooltip and context menu keep their size.
+func set_card_size(new_size: Vector2) -> void:
+	var ratio := new_size / BASE_CARD_SIZE
+	custom_minimum_size = new_size
+	size = new_size
+	pivot_offset = new_size * 0.5
+	var card := get_node_or_null("card") as Control
+	if card:
+		card.scale = ratio
+	# Laid out again instead of scaled, so the text is rasterized at its final size.
+	var name_label := get_node_or_null("profile_name") as Label
+	if name_label:
+		name_label.add_theme_font_size_override("font_size", roundi(BASE_NAME_FONT_SIZE * ratio.y))
+		name_label.position = BASE_NAME_RECT.position * ratio
+		name_label.size = BASE_NAME_RECT.size * ratio
+	var glow := get_node_or_null("glow") as Control
+	if glow:
+		glow.offset_left = BASE_GLOW_RECT.position.x * ratio.x
+		glow.offset_top = BASE_GLOW_RECT.position.y * ratio.y
+		glow.offset_right = BASE_GLOW_RECT.end.x * ratio.x
+		glow.offset_bottom = BASE_GLOW_RECT.end.y * ratio.y
+		glow.pivot_offset = BASE_GLOW_RECT.size * ratio * 0.5
 
 
 func _exit_tree() -> void:

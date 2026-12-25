@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://ci22pic4pb3ci" path="res://src/ui/delete_all_profiles.gd" id="7_deleteall"]
 [ext_resource type="Script" uid="uid://by8sirqbusqkv" path="res://src/ui/accent_setting.gd" id="8_cleanlogs"]
 [ext_resource type="Script" uid="uid://b1u45irgqc1nd" path="res://src/ui/resolution_setting.gd" id="9_resolution"]
+[ext_resource type="Script" path="res://src/ui/card_size_setting.gd" id="14_cardsize"]
 [ext_resource type="PackedScene" uid="uid://cx8v4kmoae7q1" path="res://scenes/components/backup_progress_modal.tscn" id="10_progressmodal"]
 [ext_resource type="PackedScene" uid="uid://c3bkupcrd1a2b" path="res://scenes/components/profile_backup_card.tscn" id="11_backupcard"]
 [ext_resource type="Texture2D" uid="uid://dseqg338dmthe" path="res://assets/icons/hextech/hextech-lines-bg.png" id="12_hexbg"]
@@ -629,6 +630,19 @@ theme_override_styles/pressed = SubResource("StyleBoxFancy_btn_left_hover")
 theme_override_styles/hover = SubResource("StyleBoxFancy_btn_left_hover")
 theme_override_styles/hover_pressed = SubResource("StyleBoxFancy_btn_left_hover")
 
+[node name="CardSizeButton" type="OptionButton" parent="GridContainer/resolution/Panel" unique_id=2027001006]
+layout_mode = 0
+offset_left = 252.0
+offset_top = 46.0
+offset_right = 476.0
+offset_bottom = 78.0
+mouse_default_cursor_shape = 2
+theme_override_styles/normal = SubResource("StyleBoxFancy_btn_right")
+theme_override_styles/pressed = SubResource("StyleBoxFancy_btn_right_hover")
+theme_override_styles/hover = SubResource("StyleBoxFancy_btn_right_hover")
+theme_override_styles/hover_pressed = SubResource("StyleBoxFancy_btn_right_hover")
+script = ExtResource("14_cardsize")
+
 [node name="Label2" type="Label" parent="GridContainer/resolution/Panel" unique_id=2027001005]
 layout_mode = 0
 offset_left = 16.0
@@ -638,7 +652,7 @@ offset_bottom = 110.0
 theme_override_colors/font_color = Color(0.6275, 0.6078, 0.549, 1)
 theme_override_fonts/font = ExtResource("1_e2qsc")
 theme_override_font_sizes/font_size = 13
-text = "Changes the application window size."
+text = "Changes the window size and the size of the account cards."
 
 [node name="backup_profiles" parent="GridContainer" unique_id=2026001001 instance=ExtResource("11_backupcard")]
 layout_mode = 2

@@ -387,8 +387,8 @@ msgid "Resolution"
 msgstr "해상도"
 
 #: scenes/settings_menu.tscn
-msgid "Changes the application window size."
-msgstr "애플리케이션 창 크기를 변경합니다."
+msgid "Changes the window size and the size of the account cards."
+msgstr "창 크기와 계정 카드 크기를 변경합니다."
 
 #: src/ui/accent_setting.gd
 msgid "White"
@@ -517,3 +517,15 @@ msgstr "무결성 검사 실패: 파일이 손상되었거나 변조되었습니
 #: src/utils/profile_backup_service.gd
 msgid "Decryption failed: corrupted data or invalid key."
 msgstr "복호화 실패: 데이터가 손상되었거나 키가 올바르지 않습니다."
+
+#: src/ui/card_size_setting.gd
+msgid "Small cards"
+msgstr "작은 카드"
+
+#: src/ui/card_size_setting.gd
+msgid "Medium cards"
+msgstr "중간 카드"
+
+#: src/ui/card_size_setting.gd
+msgid "Large cards"
+msgstr "큰 카드"

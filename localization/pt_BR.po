@@ -404,8 +404,8 @@ msgid "Resolution"
 msgstr "Resolução"
 
 #: scenes/settings_menu.tscn
-msgid "Changes the application window size."
-msgstr "Altera o tamanho da janela do aplicativo."
+msgid "Changes the window size and the size of the account cards."
+msgstr "Altera o tamanho da janela e dos cards de conta."
 
 #: src/ui/accent_setting.gd
 msgid "White"
@@ -534,3 +534,15 @@ msgstr "Falha na verificação de integridade: o arquivo está corrompido ou foi
 #: src/utils/profile_backup_service.gd
 msgid "Decryption failed: corrupted data or invalid key."
 msgstr "Falha ao descriptografar: dados corrompidos ou chave inválida."
+
+#: src/ui/card_size_setting.gd
+msgid "Small cards"
+msgstr "Cards pequenos"
+
+#: src/ui/card_size_setting.gd
+msgid "Medium cards"
+msgstr "Cards médios"
+
+#: src/ui/card_size_setting.gd
+msgid "Large cards"
+msgstr "Cards grandes"

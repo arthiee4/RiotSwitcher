@@ -387,8 +387,8 @@ msgid "Resolution"
 msgstr "Resolución"
 
 #: scenes/settings_menu.tscn
-msgid "Changes the application window size."
-msgstr "Cambia el tamaño de la ventana de la aplicación."
+msgid "Changes the window size and the size of the account cards."
+msgstr "Cambia el tamaño de la ventana y de las tarjetas de cuenta."
 
 #: src/ui/accent_setting.gd
 msgid "White"
@@ -517,3 +517,15 @@ msgstr "Fallo en la comprobación de integridad: el archivo está dañado o ha s
 #: src/utils/profile_backup_service.gd
 msgid "Decryption failed: corrupted data or invalid key."
 msgstr "Error al descifrar: datos dañados o clave no válida."
+
+#: src/ui/card_size_setting.gd
+msgid "Small cards"
+msgstr "Tarjetas pequeñas"
+
+#: src/ui/card_size_setting.gd
+msgid "Medium cards"
+msgstr "Tarjetas medianas"
+
+#: src/ui/card_size_setting.gd
+msgid "Large cards"
+msgstr "Tarjetas grandes"

@@ -10,6 +10,13 @@ const DEFAULT_BG_PATH := "res://assets/backgrounds/default_bg.webp"
 const CLIENT_EXE := "RiotClientServices.exe"
 const LAUNCH_ARGS: Array[String] = ["--launch-product=league_of_legends", "--launch-patchline=live"]
 
+# Card sizes (Small, Medium, Large). "capacity" is how many cards fit on the home screen, which does not scroll.
+const CARD_SIZES: Array[Dictionary] = [
+	{"size": Vector2(181, 50), "columns": 5, "capacity": 30},
+	{"size": Vector2(242, 67), "columns": 4, "capacity": 20},
+	{"size": Vector2(326, 90), "columns": 3, "capacity": 12},
+]
+
 @export var card_size: Vector2 = Vector2(181, 50)
 const HYSTERESIS_FACTOR := 0.20 # 15px deadband on 75px pitch to completely prevent jitter
 const SETTINGS_WATCHDOG_INTERVAL := 2.0
@@ -18,6 +25,7 @@ const SETTINGS_WATCHDOG_INTERVAL := 2.0
 const CONFIG_KEY_SYNC_SETTINGS := "SyncGameSettings"
 const CONFIG_KEY_SYNC_SOURCE := "SharedSettingsSourceProfile"
 const CONFIG_KEY_LAST_RUNNING := "LastRunningProfile"
+const CONFIG_KEY_CARD_SIZE := "ProfileCardSize"
 
 # Dependencies, injected by Main.
 var profile_manager: Node
@@ -61,6 +69,8 @@ func _ready() -> void:
 	_settings_watchdog.one_shot = false
 	_settings_watchdog.timeout.connect(_on_settings_watchdog_tick)
 	add_child(_settings_watchdog)
+
+	ConfigManager.configs_updated.connect(_on_configs_updated)
 
 
 func set_dependencies(pm: Node, client_location: String) -> void:
@@ -149,6 +159,29 @@ func get_slot_center(index: int) -> Vector2:
 	return get_slot_position(index) + card_size * 0.5
 
 
+func _on_configs_updated(_configs: Dictionary) -> void:
+	if not _update_card_size(_cards.size()):
+		return
+	# Resize in place: rebuilding the grid would drop the state of a running profile.
+	for i in range(_cards.size()):
+		if is_instance_valid(_cards[i]):
+			_cards[i].set_card_size(card_size)
+			_cards[i].position = get_slot_position(i)
+
+
+# Picks the configured card size, stepping down when that many profiles would not fit. Returns true if it changed.
+func _update_card_size(profile_count: int) -> bool:
+	var index := clampi(int(ConfigManager.get_value(CONFIG_KEY_CARD_SIZE, 0)), 0, CARD_SIZES.size() - 1)
+	while index > 0 and profile_count > int(CARD_SIZES[index]["capacity"]):
+		index -= 1
+	var new_size: Vector2 = CARD_SIZES[index]["size"]
+	if new_size == card_size:
+		return false
+	card_size = new_size
+	columns = CARD_SIZES[index]["columns"]
+	return true
+
+
 func _populate_profile_buttons() -> void:
 	if not profile_manager:
 		return
@@ -161,6 +194,7 @@ func _populate_profile_buttons() -> void:
 	_active_button = null
 
 	var profiles: Array = profile_manager.get_profiles()
+	_update_card_size(profiles.size())
 	var running_still_exists := _running_profile_name.is_empty()
 	for i in range(profiles.size()):
 		var profile_data: Dictionary = profiles[i]
@@ -181,8 +215,7 @@ func _create_profile_button(profile_data: Dictionary, slot_index: int) -> void:
 	button.profile_data = profile_data
 	button.name = "profile_" + profile_data.get("directory_name", "unknown")
 	button.position = get_slot_position(slot_index)
-	button.custom_minimum_size = card_size
-	button.size = card_size
+	button.set_card_size(card_size)
 
 	var label := button.find_child("profile_name", true, false)
 	if label and label is Label:
