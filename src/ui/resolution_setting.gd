@@ -1,20 +1,29 @@
 class_name ResolutionSettingController
 extends Control
 
-# Resolution picker — three presets: Small, Default, Large.
+# Resolution picker: 16:9 presets. The ones larger than the current screen are disabled.
 
 const CONFIG_KEY := "WindowResolution"
 
+# The saved config stores the index, so only append new entries at the end.
 const RESOLUTIONS: Array[Vector2i] = [
 	Vector2i(1024, 576),   # Small
 	Vector2i(1280, 720),   # Default
-	Vector2i(1440, 810),   # Large
+	Vector2i(1440, 810),
+	Vector2i(1600, 900),
+	Vector2i(1920, 1080),
+	Vector2i(2240, 1260),
+	Vector2i(2560, 1440),  # Exact 2x scale
 ]
 
 const RESOLUTION_LABELS: Array[String] = [
 	"1024 × 576",
 	"1280 × 720",
 	"1440 × 810",
+	"1600 × 900",
+	"1920 × 1080",
+	"2240 × 1260",
+	"2560 × 1440",
 ]
 
 const DEFAULT_INDEX := 1 # 1280x720
@@ -29,6 +38,9 @@ func _ready() -> void:
 	for i in range(RESOLUTION_LABELS.size()):
 		_option.add_item(RESOLUTION_LABELS[i], i)
 	_option.item_selected.connect(_on_resolution_selected)
+	# The window may have moved to another monitor since the list was built.
+	_option.get_popup().about_to_popup.connect(_update_available_items)
+	_update_available_items()
 	_load_and_apply_saved_resolution()
 
 
@@ -38,6 +50,16 @@ func _on_resolution_selected(index: int) -> void:
 	var res := RESOLUTIONS[index]
 	_apply_resolution(res)
 	_save_resolution(index)
+
+
+func _fits_screen(res: Vector2i) -> bool:
+	var screen_size := DisplayServer.screen_get_size(get_window().current_screen)
+	return res.x <= screen_size.x and res.y <= screen_size.y
+
+
+func _update_available_items() -> void:
+	for i in range(RESOLUTIONS.size()):
+		_option.set_item_disabled(i, not _fits_screen(RESOLUTIONS[i]))
 
 
 func _apply_resolution(res: Vector2i) -> void:
@@ -61,6 +83,9 @@ func _load_and_apply_saved_resolution() -> void:
 			var idx := int(loaded)
 			if idx >= 0 and idx < RESOLUTIONS.size():
 				saved_index = idx
+	# The saved size may not fit anymore (e.g. a smaller monitor): use the largest one that does.
+	while saved_index > 0 and not _fits_screen(RESOLUTIONS[saved_index]):
+		saved_index -= 1
 	if _option:
 		_option.select(saved_index)
 	_apply_resolution(RESOLUTIONS[saved_index])
